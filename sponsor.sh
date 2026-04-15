@@ -9,7 +9,8 @@ and building a source package.
 Arguments:
   package        Source package name to clone
   user           Launchpad username of the contributor
-  branch         Branch name to check out
+  branch         Branch name to check out, either as-is or without the
+                 leading ubuntu/ prefix
   last-version   Last version in Ubuntu, passed as -v<version> to
                  dpkg-buildpackage so the .changes file includes all
                  changelog entries since that version
@@ -37,7 +38,18 @@ set -e
 git ubuntu clone "$package"
 cd "$package"
 git ubuntu remote add "$user"
-git checkout -b "$branch" "$user/$branch"
+
+remote_branch="$user/$branch"
+if ! git show-ref --verify --quiet "refs/remotes/$remote_branch"; then
+    remote_branch="$user/ubuntu/$branch"
+fi
+
+if ! git show-ref --verify --quiet "refs/remotes/$remote_branch"; then
+    echo "Could not find contributor branch. Tried '$user/$branch' and '$user/ubuntu/$branch'." >&2
+    exit 1
+fi
+
+git checkout -b "$branch" "$remote_branch"
 
 # Download the upstream orig tarball if not already present
 if ! ls ../"${package}"_*.orig.tar.* &>/dev/null; then

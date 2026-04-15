@@ -3,7 +3,7 @@
 # Configuration
 CONTAINER_NAME="${1:-dev-devel}"
 IMAGE="ubuntu-daily:devel"
-PACKAGES="git build-essential curl vim wget pkg-config devscripts git-buildpackage gnome-pkg-tools ubuntu-dev-tools npm nodejs"
+PACKAGES="git git-ubuntu build-essential curl vim wget pkg-config devscripts git-buildpackage gnome-pkg-tools ubuntu-dev-tools npm nodejs"
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
 HOST_USER=$(whoami)
